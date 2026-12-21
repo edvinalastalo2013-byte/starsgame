@@ -1,4 +1,4 @@
-<input type="number" id="uBet" value="100" placeholder="Ставка ⭐️">
+<input type="number" id="uBet" value="100" placeholder="Ставка ⭐">
   <button class="btn" id="uBtn" onclick="runUpg()">АПГРЕЙД</button>
   <div class="res" id="uRes"></div>
 </div>
@@ -7,7 +7,7 @@
 let bal=1000, mult=2, chance=45;
 const prizes=[
   {i:'🧸',n:'Мишка',v:50,w:35},
-  {i:'⭐️',n:'100 Звезд',v:100,w:30},
+  {i:'⭐',n:'100 Звезд',v:100,w:30},
   {i:'🌹',n:'Роза',v:150,w:18},
   {i:'🚀',n:'Ракета',v:300,w:10},
   {i:'💎',n:'Алмаз',v:600,w:5},
@@ -33,14 +33,14 @@ function buildTape(win){
   let html='';
   for(let k=0;k<35;k++){
     let p=(k===28)?win:prizes[Math.floor(Math.random()*prizes.length)];
-    html+=`<div class="item"><span>${p.i}</span><b>${p.n}</b><small>${p.v} ⭐️</small></div>`;
+    html+=`<div class="item"><span>${p.i}</span><b>${p.n}</b><small>${p.v} ⭐</small></div>`;
   }
   t.innerHTML=html;
 }
 buildTape(prizes[1]);
 
 function openCase(){
-  if(bal<200){document.getElementById('cRes').innerText='Не хватает ⭐️!';return;}
+  if(bal<200){document.getElementById('cRes').innerText='Не хватает ⭐!';return;}
   bal-=200; document.getElementById('bal').innerText=bal;
   const btn=document.getElementById('cBtn'), res=document.getElementById('cRes');
   btn.disabled=true; res.innerText='';
@@ -55,7 +55,7 @@ function openCase(){
   setTimeout(()=>{
     bal+=win.v; document.getElementById('bal').innerText=bal;
     res.style.color=win.v>=200?'#4ade80':'#fbbf24';
-    res.innerText=`Выпало: ${win.i} ${win.n} (+${win.v} ⭐️)`;
+    res.innerText=`Выпало: ${win.i} ${win.n} (+${win.v} ⭐)`;
     btn.disabled=false;
   },3600);
 }
@@ -80,7 +80,7 @@ function runUpg(){
       let win=bet*mult; bal+=win;
       document.getElementById('bal').innerText=bal;
       circ.style.borderColor='#4ade80';
-      res.style.color='#4ade80'; res.innerText=`Успех! Выигрыш +${win} ⭐️`;
+      res.style.color='#4ade80'; res.innerText=`Успех! Выигрыш +${win} ⭐`;
     } else {
       circ.style.borderColor='#f87171';
       res.style.color='#f87171'; res.innerText='Не повезло! Апгрейд сгорел';
