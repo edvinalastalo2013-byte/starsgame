@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+[21.12.2026 17.23] ᅠ ￴￴edu_123: <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -43,7 +43,8 @@ body{background:#12131c;color:#fff;padding:12px 12px 40px;user-select:none}
 
 .actions{display:flex;gap:10px;margin-bottom:12px}
 .open-btn{flex:1;background:linear-gradient(135deg,#6366f1,#4f46e5);border:none;color:#fff;font-size:15px;font-weight:800;padding:14px;border-radius:24px;cursor:pointer;box-shadow:0 4px 15px rgba(99,102,241,0.4);transition:0.15s}
-[21.12.2026 17.16] ᅠ ￴￴edu_123: open-btn:active{transform:scale(0.97)}
+.
+[21.12.2026 17.23] ᅠ ￴￴edu_123: open-btn:active{transform:scale(0.97)}
 .open-btn:disabled{opacity:0.5;cursor:not-allowed}
 
 .sub-controls{display:flex;justify-content:space-between;align-items:center}
@@ -133,13 +134,13 @@ const items = [
   { name: 'Jelly Bunny · Snowman', price: 1859, emoji: '🐰', rarity: 'r-epic', weight: 5 },
   { name: 'Snow Globe · Winter', price: 1365, emoji: '🔮', rarity: 'r-rare', weight: 8 },
   { name: 'Winter Wreath · Snowman', price: 1292, emoji: '🎄', rarity: 'r-rare', weight: 10 },
-[21.12.2026 17.16] ᅠ ￴￴edu_123: { name: 'Кубок', price: 145, emoji: '🏆', rarity: 'r-rare', weight: 18 },
+[21.12.2026 17.23] ᅠ ￴￴edu_123: { name: 'Кубок', price: 145, emoji: '🏆', rarity: 'r-rare', weight: 18 },
   { name: 'Шампанское', price: 73, emoji: '🍾', rarity: 'r-common', weight: 20 },
   { name: 'Подарок', price: 36, emoji: '🎁', rarity: 'r-common', weight: 18 },
   { name: 'Мишка', price: 22, emoji: '🧸', rarity: 'r-common', weight: 16 }
 ];
 
-const slotWidth = 96; // 86px width + 10px margins
+const slotWidth = 96;
 const winIndex = 36;
 const totalSlots = 45;
 
@@ -193,3 +194,63 @@ function buildTrack(winItem) {
   }
   track.innerHTML = html;
 }
+
+function addLiveItem(user, item) {
+[21.12.2026 17.24] ᅠ ￴￴edu_123: const live = document.getElementById(’live’);
+const card = document.createElement(’div’);
+card.className = ’l-card’;
+card.innerHTML = <div class=”l-ico”>${item.emoji}</div><div class=”l-info”><b>${user}</b><span>${formatNum(item.price)} ⭐</span></div>;
+live.insertBefore(card, live.children[1]);
+if (live.children.length > 8) live.removeChild(live.lastChild);
+}
+function spin() {
+if (isSpinning) return;
+if (balance < 55) {
+document.getElementById(’statusTxt’).innerText = ’Не хватает ⭐ (нажми +)’;
+return;
+}
+isSpinning = true;
+balance -= 55;
+updateBal();
+const btn = document.getElementById(’openBtn’);
+btn.disabled = true;
+document.getElementById(’statusTxt’).innerText = ’Крутим рулетку...’;
+currentWin = pickRandomItem();
+buildTrack(currentWin);
+const track = document.getElementById(’track’);
+const duration = turbo ? 0.9 : 3.8;
+const randomJitter = Math.floor(Math.random() * 24) - 12;
+const targetX = -(winIndex * slotWidth + 48 + randomJitter);
+requestAnimationFrame(() => {
+requestAnimationFrame(() => {
+track.style.transition = transform ${duration}s cubic-bezier(0.08, 0.82, 0.17, 1);
+track.style.transform = translateX(${targetX}px);
+});
+});
+setTimeout(() => {
+const winSlot = document.getElementById(slot-${winIndex});
+if (winSlot) winSlot.classList.add(’winner’);
+addLiveItem(’Вы’, currentWin);
+setTimeout(() => {
+document.getElementById(’mEmoji’).innerText = currentWin.emoji;
+document.getElementById(’mName’).innerText = currentWin.name;
+document.getElementById(’mVal’).innerText = +${formatNum(currentWin.price)} ⭐;
+document.getElementById(’winModal’).classList.remove(’hidden’);
+isSpinning = false;
+btn.disabled = false;
+document.getElementById(’statusTxt’).innerText = ’Готов к запуску’;
+}, 450);
+}, duration * 1000);
+}
+function claimWin() {
+if (currentWin) {
+balance += currentWin.price;
+updateBal();
+currentWin = null;
+}
+document.getElementById(’winModal’).classList.add(’hidden’);
+}
+renderDrops();
+buildTrack(null);
+addLiveItem(’Глеб’, items[0]);
+addLiveItem(’Малина’, items[5]);
