@@ -1,27 +1,91 @@
-<body>
-<div class="top"><b>StarsUp</b><div class="bal">⭐️ <span id="b">1000</span></div></div>
-<div class="box">
-<h2>STARS X2</h2><p style="color:#94a3b8;font-size:13px;margin-top:6px">Выбей выше 1.50x и удвой ставку</p>
-<div class="num" id="d">1.00x</div>
-<div class="row"><input type="number" id="s" value="100"><button id="btn" onclick="go()">ИГРАТЬ</button></div>
-<div class="res" id="r"></div>
+<input type="number" id="uBet" value="100" placeholder="Ставка ⭐️">
+  <button class="btn" id="uBtn" onclick="runUpg()">АПГРЕЙД</button>
+  <div class="res" id="uRes"></div>
 </div>
+
 <script>
-let b=1000;
-function go(){
-let s=+document.getElementById('s').value,d=document.getElementById('d'),r=document.getElementById('r'),btn=document.getElementById('btn');
-if(s<=0||s>b){r.style.color='#f87171';r.innerText='Не хватает ⭐️';return}
-b-=s;document.getElementById('b').innerText=b;btn.disabled=true;r.innerText='';
-let t=0,iv=setInterval(()=>{
-d.innerText=(Math.random()*3+0.5).toFixed(2)+'x';
-if(++t>15){
-clearInterval(iv);
-let m=(Math.random()*2.5+0.5).toFixed(2);
-d.innerText=m+'x';btn.disabled=false;
-if(m>=1.5){b+=s*2;document.getElementById('b').innerText=b;r.style.color='#4ade80';r.innerText='Победа +'+(s*2)+' ⭐️'}
-else{r.style.color='#f87171';r.innerText='Мимо!'}
+let bal=1000, mult=2, chance=45;
+const prizes=[
+  {i:'🧸',n:'Мишка',v:50,w:35},
+  {i:'⭐️',n:'100 Звезд',v:100,w:30},
+  {i:'🌹',n:'Роза',v:150,w:18},
+  {i:'🚀',n:'Ракета',v:300,w:10},
+  {i:'💎',n:'Алмаз',v:600,w:5},
+  {i:'👑',n:'Корона',v:1500,w:2}
+];
+
+function sw(n){
+  document.getElementById('p1').classList.toggle('hidden',n!==1);
+  document.getElementById('p2').classList.toggle('hidden',n!==2);
+  document.getElementById('t1').classList.toggle('active',n===1);
+  document.getElementById('t2').classList.toggle('active',n===2);
 }
-},60);
+
+function getPrize(){
+  let r=Math.random()*100, s=0;
+  for(let p of prizes){s+=p.w; if(r<=s) return p;}
+  return prizes[0];
+}
+
+function buildTape(win){
+  const t=document.getElementById('tape');
+  t.style.transition='none'; t.style.transform='translateX(0)';
+  let html='';
+  for(let k=0;k<35;k++){
+    let p=(k===28)?win:prizes[Math.floor(Math.random()*prizes.length)];
+    html+=`<div class="item"><span>${p.i}</span><b>${p.n}</b><small>${p.v} ⭐️</small></div>`;
+  }
+  t.innerHTML=html;
+}
+buildTape(prizes[1]);
+
+function openCase(){
+  if(bal<200){document.getElementById('cRes').innerText='Не хватает ⭐️!';return;}
+  bal-=200; document.getElementById('bal').innerText=bal;
+  const btn=document.getElementById('cBtn'), res=document.getElementById('cRes');
+  btn.disabled=true; res.innerText='';
+  const win=getPrize();
+  buildTape(win);
+  setTimeout(()=>{
+    const t=document.getElementById('tape');
+    const offset=(28*103) - (t.parentElement.offsetWidth/2) + 51;
+    t.style.transition='transform 3.5s cubic-bezier(0.1,0.85,0.2,1)';
+    t.style.transform=`translateX(-${offset}px)`;
+  },50);
+  setTimeout(()=>{
+    bal+=win.v; document.getElementById('bal').innerText=bal;
+    res.style.color=win.v>=200?'#4ade80':'#fbbf24';
+    res.innerText=`Выпало: ${win.i} ${win.n} (+${win.v} ⭐️)`;
+    btn.disabled=false;
+  },3600);
+}
+
+function setM(m,c,el){
+  mult=m; chance=c;
+  document.getElementById('uChance').innerText=c+'%';
+  document.querySelectorAll('.m-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function runUpg(){
+  let bet=+document.getElementById('uBet').value;
+  const res=document.getElementById('uRes'), btn=document.getElementById('uBtn'), circ=document.getElementById('uCircle');
+  if(bet<=0||bet>bal){res.style.color='#f87171';res.innerText='Неверная ставка!';return;}
+  bal-=bet; document.getElementById('bal').innerText=bal;
+  btn.disabled=true; res.innerText='Крутим...';
+  circ.style.borderColor='#f59e0b';
+  setTimeout(()=>{
+    btn.disabled=false;
+    if(Math.random()*100 <= chance){
+      let win=bet*mult; bal+=win;
+      document.getElementById('bal').innerText=bal;
+      circ.style.borderColor='#4ade80';
+      res.style.color='#4ade80'; res.innerText=`Успех! Выигрыш +${win} ⭐️`;
+    } else {
+      circ.style.borderColor='#f87171';
+      res.style.color='#f87171'; res.innerText='Не повезло! Апгрейд сгорел';
+    }
+  },1200);
 }
 </script>
 </body>
