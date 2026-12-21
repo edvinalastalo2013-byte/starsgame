@@ -1,92 +1,73 @@
-<input type="number" id="uBet" value="100" placeholder="Ставка ⭐">
-  <button class="btn" id="uBtn" onclick="runUpg()">АПГРЕЙД</button>
-  <div class="res" id="uRes"></div>
+<div class="card" style="text-align:left;margin-bottom:10px"><b>📢 Подписка на канал</b><p style="font-size:12px;color:#94a3b8;margin:4px 0 8px">Бонус за подписку на новости</p><button class="topup" onclick="claim(150,this)">Забрать +150 ⭐️</button></div>
+  <div class="card" style="text-align:left"><b>🎁 Ежедневный бонус</b><p style="font-size:12px;color:#94a3b8;margin:4px 0 8px">Бесплатные звезды каждый день</p><button class="topup" onclick="claim(100,this)">Забрать +100 ⭐️</button></div>
+</div>
+
+<div class="modal hidden" id="mod">
+  <div class="m-box">
+    <h3 id="mTitle">Кейс</h3>
+    <div id="mIco" style="font-size:64px;margin:16px 0">🎁</div>
+    <p id="mTxt" style="font-size:14px;color:#cbd5e1;min-height:20px"></p>
+    <button class="btn" id="mAct">Крутить</button>
+    <button class="btn" style="background:#2b2e3d" onclick="closeMod()">Закрыть</button>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="n-btn act" id="n1" onclick="tab(1)">🎮 Игры</div>
+  <div class="n-btn" id="n2" onclick="tab(2)">📦 Кейсы</div>
+  <div class="n-btn" id="n3" onclick="tab(3)">🎁 Бонусы</div>
 </div>
 
 <script>
-let bal=1000, mult=2, chance=45;
-const prizes=[
-  {i:'🧸',n:'Мишка',v:50,w:35},
-  {i:'⭐',n:'100 Звезд',v:100,w:30},
-  {i:'🌹',n:'Роза',v:150,w:18},
-  {i:'🚀',n:'Ракета',v:300,w:10},
-  {i:'💎',n:'Алмаз',v:600,w:5},
-  {i:'👑',n:'Корона',v:1500,w:2}
-];
+let bal=1000;
+const gifts=[{i:'🧸',n:'Мишка',v:22},{i:'🎁',n:'Подарок',v:36},{i:'🍾',n:'Шампанское',v:73},{i:'🏆',n:'Кубок',v:145},{i:'⛄️',n:'Снеговик',v:510},{i:'🧁',n:'Bunny Muffin',v:2110}];
+function upd(){document.getElementById('bal').innerText=bal}
+function addBal(){bal+=500;upd()}
+function tab(n){[1,2,3].forEach(x=>{document.getElementById('p'+x).classList.toggle('hidden',x!==n);document.getElementById('n'+x).classList.toggle('act',x===n)})}
+function closeMod(){document.getElementById('mod').classList.add('hidden')}
+function claim(v,b){bal+=v;upd();b.disabled=true;b.innerText='Получено ✓'}
 
-function sw(n){
-  document.getElementById('p1').classList.toggle('hidden',n!==1);
-  document.getElementById('p2').classList.toggle('hidden',n!==2);
-  document.getElementById('t1').classList.toggle('active',n===1);
-  document.getElementById('t2').classList.toggle('active',n===2);
+function openCase(name,cost){
+  const m=document.getElementById('mod'),ico=document.getElementById('mIco'),txt=document.getElementById('mTxt'),btn=document.getElementById('mAct');
+  m.classList.remove('hidden');document.getElementById('mTitle').innerText=name+' ('+cost+' ⭐️)';
+  ico.innerText='🎁';txt.innerText='Нажми, чтобы открыть кейс';btn.innerText='Открыть за '+cost+' ⭐️';btn.disabled=false;
+  btn.onclick=()=>{
+    if(bal<cost){txt.innerText='Недостаточно ⭐️!';return}
+    bal-=cost;upd();btn.disabled=true;txt.innerText='Открываем...';
+    let t=0,iv=setInterval(()=>{
+      ico.innerText=gifts[t%gifts.length].i;
+      if(++t>15){
+        clearInterval(iv);
+        let pool=gifts.filter(g=>g.v<=cost*4||Math.random()<0.15);
+        let win=pool[Math.floor(Math.random()*pool.length)];
+        ico.innerText=win.i;bal+=win.v;upd();
+        txt.innerHTML=`Выпало: <b>${win.n}</b> (+${win.v} ⭐️)`;
+        addLive(win);btn.disabled=false;
+      }
+    },80);
+  };
 }
 
-function getPrize(){
-  let r=Math.random()*100, s=0;
-  for(let p of prizes){s+=p.w; if(r<=s) return p;}
-  return prizes[0];
+function openUpg(){
+  const m=document.getElementById('mod'),ico=document.getElementById('mIco'),txt=document.getElementById('mTxt'),btn=document.getElementById('mAct');
+  m.classList.remove('hidden');document.getElementById('mTitle').innerText='Апгрейд x2 (Шанс 45%)';
+  ico.innerText='⚡️';txt.innerText='Ставка: 100 ⭐️ → Выигрыш: 200 ⭐️';btn.innerText='Апгрейд 100 ⭐️';btn.disabled=false;
+  btn.onclick=()=>{
+    if(bal<100){txt.innerText='Недостаточно ⭐️!';return}
+    bal-=100;upd();btn.disabled=true;txt.innerText='Прокачка...';
+    setTimeout(()=>{
+      btn.disabled=false;
+      if(Math.random()<0.45){bal+=200;upd();ico.innerText='🔥';txt.innerText='Успешно! +200 ⭐️'}
+      else{ico.innerText='💥';txt.innerText='Сгорело! Попробуй еще'}
+    },900);
+  };
 }
 
-function buildTape(win){
-  const t=document.getElementById('tape');
-  t.style.transition='none'; t.style.transform='translateX(0)';
-  let html='';
-  for(let k=0;k<35;k++){
-    let p=(k===28)?win:prizes[Math.floor(Math.random()*prizes.length)];
-    html+=`<div class="item"><span>${p.i}</span><b>${p.n}</b><small>${p.v} ⭐</small></div>`;
-  }
-  t.innerHTML=html;
+function addLive(g){
+  const l=document.getElementById('live');
+  l.innerHTML=`<div class="l-item"><span style="font-size:20px">${g.i}</span><div><b>Игрок</b><div style="color:#fbbf24">${g.v} ⭐️</div></div></div>`+l.innerHTML;
 }
-buildTape(prizes[1]);
-
-function openCase(){
-  if(bal<200){document.getElementById('cRes').innerText='Не хватает ⭐!';return;}
-  bal-=200; document.getElementById('bal').innerText=bal;
-  const btn=document.getElementById('cBtn'), res=document.getElementById('cRes');
-  btn.disabled=true; res.innerText='';
-  const win=getPrize();
-  buildTape(win);
-  setTimeout(()=>{
-    const t=document.getElementById('tape');
-    const offset=(28*103) - (t.parentElement.offsetWidth/2) + 51;
-    t.style.transition='transform 3.5s cubic-bezier(0.1,0.85,0.2,1)';
-    t.style.transform=`translateX(-${offset}px)`;
-  },50);
-  setTimeout(()=>{
-    bal+=win.v; document.getElementById('bal').innerText=bal;
-    res.style.color=win.v>=200?'#4ade80':'#fbbf24';
-    res.innerText=`Выпало: ${win.i} ${win.n} (+${win.v} ⭐)`;
-    btn.disabled=false;
-  },3600);
-}
-
-function setM(m,c,el){
-  mult=m; chance=c;
-  document.getElementById('uChance').innerText=c+'%';
-  document.querySelectorAll('.m-btn').forEach(b=>b.classList.remove('active'));
-  el.classList.add('active');
-}
-
-function runUpg(){
-  let bet=+document.getElementById('uBet').value;
-  const res=document.getElementById('uRes'), btn=document.getElementById('uBtn'), circ=document.getElementById('uCircle');
-  if(bet<=0||bet>bal){res.style.color='#f87171';res.innerText='Неверная ставка!';return;}
-  bal-=bet; document.getElementById('bal').innerText=bal;
-  btn.disabled=true; res.innerText='Крутим...';
-  circ.style.borderColor='#f59e0b';
-  setTimeout(()=>{
-    btn.disabled=false;
-    if(Math.random()*100 <= chance){
-      let win=bet*mult; bal+=win;
-      document.getElementById('bal').innerText=bal;
-      circ.style.borderColor='#4ade80';
-      res.style.color='#4ade80'; res.innerText=`Успех! Выигрыш +${win} ⭐`;
-    } else {
-      circ.style.borderColor='#f87171';
-      res.style.color='#f87171'; res.innerText='Не повезло! Апгрейд сгорел';
-    }
-  },1200);
-}
+[gifts[2],gifts[3],gifts[4]].forEach(addLive);
 </script>
 </body>
 </html>
